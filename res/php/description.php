@@ -10,7 +10,16 @@ function set_brand_description($cl) {
         "Aluminium Bumper Slider Case"=>"11",
         
         "Leather Book Wallet Case Cover"=>"LB",
-        "Liquid Glitter Case Cover"=>"06"
+        "Liquid Glitter Case Cover"=>"06",
+        "Leather Back Case Cover"=>"08",
+        "Synthetic Leather Strap"=>"34",
+        "Wooden Back Case Cover"=>"10",
+        "Sports Armband Case Cover"=>"29",
+        "Leather Textured Wallet Case Cover"=>"41",
+        "Premium Leather Wallet Case Cover"=>"42",
+        "Leather Pouch Case"=>"44",
+        "Leather Wallet Pouch Case"=>"45",
+        
     );
     
     $clinfo = new CustomLabelInfo($cl);         
@@ -166,7 +175,7 @@ function set_brand_description($cl) {
                     . "<ul><ul></ul></ul>";
             break;
 
-        case "11":
+        case "11": //Alubumper
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
                     . "<ul>"
@@ -196,6 +205,145 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
+        
+        case "06": //Glitter
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Stylish, scratch resistant, high resolution printed graphics</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Vibrant flowing liquid glitter</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Hard-shell polycarbonate material protects from scuffs, bumps and dust</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Slim, lightweight construction easily slides in and out of pockets</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Raised front edge helps protect against screen scrapes when mobile device is placed facedown</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Full access to all device ports, controls and speakers</span></li>"
+                    . "<li><span style='line-height: 1.5;'>One-piece construction locks in protection with a single snap</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "08": //Leather Back
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Slim lightweight/leather finish</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Smooth microfibre inner lining </span></li>"
+                    . "<li><span style='line-height: 1.5;'>Outlined buttons and full access to device ports</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Raised front edge helps protect against screen scrapes if you place your device facedown</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Snug fit simple installation and removal</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "34": //Watch Strap
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>High-performance & durable synthetic leather </span></li>"
+                    . "<li><span style='line-height: 1.5;'>Comfortable fit</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Stainless steel buckle</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "10": //Wood
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>100% real wood rear panel</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Durable polycarbonate & TPU case base materials</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Precise cut outs for ports and controls</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Full access to device ports</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Single snap installation</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "29": //Armband
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Touch-sensitive screen cover delivers sweat-proof protection (full access to screen)</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Reflective trim for safety at nighttime</span></li>"
+                    . "<li><span style='line-height: 1.5;'>2-way stretchable Velcro strap for maximum size range and comfort</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Washable, lightweight neoprene material</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Utility Pouch for valuables</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "41": //Leather textured wallet
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Handcrafted leather construction</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Diamond textured style leather inlay </span></li>"
+                    . "<li><span style='line-height: 1.5;'>Two credit cards slots</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Multi-view stand. Ideal for watching movies</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Magnetic closure system</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Full access to all ports and speakers</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "42": //Premium Leather
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Handcrafted premium leather construction</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Multiple slots for credit cards, ID and cash</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Multi-view stand. Ideal for watching movies</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Magnetic closure system</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Full access to all ports and speakers</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "44": //Leather Pouch
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Hi-resolution with brilliant colour reproduction</span></li>"
+                    . "<li><span style='line-height: 1.5;'>UV cured, high scratch resistant print</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Magnetic closing strap</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Sleek, slim and minimalistic</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Handcrafted leather finish</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Elastic strap for easy phone removal</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
+        case "45": //Leather Wallet Pouch
+            $casetype = array_search($ctype,$casetypelist);
+            $desc = "<div style='padding-left: 30px;'>"
+                    . "<ul>"
+                    . "<li><span style='line-height: 1.5;'>{$brand}</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Hi-resolution with brilliant colour reproduction</span></li>"
+                    . "<li><span style='line-height: 1.5;'>UV cured, high scratch resistant print</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Sleek, slim and minimalistic</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Elastic strap for easy phone removal</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Multiple card slots for ID or credit cards</span></li>"
+                    . "<li><span style='line-height: 1.5;'>Handcrafted leather finish</span></li>"
+                    . "</ul>"
+                    . "</div>"
+                    . "<ul><ul></ul></ul>";
+            break;
+        
 
     }
     
