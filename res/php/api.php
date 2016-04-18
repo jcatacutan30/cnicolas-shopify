@@ -198,9 +198,9 @@
                 'images' => $imagesource
             );
             
-            echo "<hr> <pre style='background-color:#ccc;'";
-            var_dump($products);
-            echo "</pre>";
+//            echo "<hr> <pre style='background-color:#ccc;'";
+//            var_dump($products);
+//            echo "</pre>";
             
             
             //require_once 'api_call.php';  ------------------------------------
