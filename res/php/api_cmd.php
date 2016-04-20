@@ -14,13 +14,14 @@
         require_once(CLASSES . strtolower($class_name) . '.class.php');
     }
 
-    $txt = $argv[1]; 
+    $txt = $argv[1];
+$brand = $argv[2];
     $file = fopen($txt,'r');
 
     if(is_resource($file)) {
         while($row = fgetcsv($file)) {
 
-            generate_listing($row[0]);
+            generate_listing($row[0],$brand);
             //break;
         }
     }
@@ -32,9 +33,8 @@
     
     /* ===================== ===================== FUNCTIONS ===================== ===================== */
     
-    function generate_listing($cl) {
-        
-        $brand = $argv[2];
+    function generate_listing($cl,$brand) {
+
         $customlabels = array();
         $channel = ChannelFactory::create(4); //Amazon UK1 - UK
                  
@@ -97,18 +97,7 @@
 
         $language = Languages::GetLanguage($channel->language_id);
 
-        $images = Pictures::GenerateVariationListingPictureDetails(
-                $clinfo->getMainUnitLabel(),
-                null,
-                $variations,
-                $clinfo->brandName(),
-                $clinfo->getProductType(),
-                $clinfo->productColor(),
-                $clinfo->getStaticUnitLabel(),
-                $language->Code,
-                $clinfo->getUnitTypeID(),
-                $cl
-        );
+        $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
 
         $imgs = explode(";",$images);   
         foreach ($imgs as $key => $img) {
