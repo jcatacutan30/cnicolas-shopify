@@ -15,7 +15,8 @@
     }
 
     $txt = $argv[1];
-$brand = $argv[2];
+    $brand = $argv[2];
+    
     $file = fopen($txt,'r');
 
     if(is_resource($file)) {
@@ -94,9 +95,6 @@ $brand = $argv[2];
             $variations['Price'][$price['UnitLabel']] = $price;
         }
 
-
-        $language = Languages::GetLanguage($channel->language_id);
-
         $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
 
         $imgs = explode(";",$images);   
@@ -171,11 +169,11 @@ $brand = $argv[2];
 
         if($brand == 1) {
             //$baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
-            echo 'Head Case Designs';
+            echo 'Head Case Designs'.PHP_EOL;
         }
         else {
             $baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
-            echo 'Ecell - Licensed Products';
+            echo 'Ecell - Licensed Products'.PHP_EOL;
         }
 
         $headers = get_headers($baseUrl.'shop.json', 1);
@@ -243,7 +241,7 @@ $brand = $argv[2];
 
                     var_dump($server_output_update);
                     curl_close ($ch2); //close the connection
-                    echo "<hr>";
+                    echo "---------------------------------------------------------------------------------------------------------------------------------------".PHP_EOL;
 
             }
             else {
