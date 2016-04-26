@@ -7,7 +7,6 @@
     define('RES', 'C:/Server/htdocs/geon/res/');
     define('CLASSES', RES . 'classes/');
     define('MAINSERVER', 'http://localhost/geon/index.php');
-    
     require_once 'description.php';
 
     function __autoload($class_name) {
@@ -16,7 +15,6 @@
 
     $txt = $argv[1];
     $brand = $argv[2];
-    
     $file = fopen($txt,'r');
 
     if(is_resource($file)) {
@@ -26,9 +24,8 @@
             //break;
         }
     }
-
     else {
-        echo 'n/a';
+        echo 'N/A'.PHP_EOL;
     }
     
     
@@ -73,10 +70,8 @@
 
         //Setup Design Names
         $design_names = $clinfo->getDesignNames($channel->language_id);
-
         foreach($design_names as $design){
             $design = (object)$design;
-
             if(isset($variations[$design->DesignID])&& empty($variations[$design->DesignID]->DesignName)){
                 $variations[$design->DesignID]->DesignName = $design->Title;
             }
@@ -96,12 +91,16 @@
         }
 
         $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
-
-        $imgs = explode(";",$images);   
+        
+        $imgs = explode(";",$images);  
         foreach ($imgs as $key => $img) {
+            if(!Pictures::IsATGImageURL($img)){
+                echo "Image not available | ".$cl." | ".$img.PHP_EOL;
+                return false;
+            }
             $imagesource[] = array(
                 'src' => $img
-                );
+            );
         }
         $fpcount = count($imgs);
 
@@ -139,14 +138,10 @@
             $lineup_title = ucwords(strtolower($lineup_titles[0]));
             $title = Titles::GenerateTitle($clinfo,$channel);
             $unit_title = Titles::GetUnitTitles($unit_id,$channel);
-
-
         }
         catch(Exception $e) {
             echo $e->getMessage();
         }
-
-        // -------------------------
 
         $products = array(
             'handle' => $cl,
@@ -163,6 +158,9 @@
             'variants' => $variants,
             'images' => $imagesource
         );
+        
+        //var_dump($products);
+        //exit;
 
         
         echo exec('curl -k -s https://URL');
@@ -183,7 +181,7 @@
         $pages = ceil($productCount/250); //get the amount of pages with max 250 products per page
         var_dump($apiLimit,$productCount,$pages);
 
-       try {
+        try {
             $ch = curl_init($baseUrl.'products.json'); //set the url
             $data_string = json_encode(array('product'=>$products)); //encode the product as json
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");  //specify this as a POST
@@ -198,8 +196,9 @@
             $server_output = curl_exec ($ch); //get server output if you wish to error handle / debug
 
             if(strpos($server_output,"Something went wrong.") !== false) {
-                var_dump($server_output);
-                echo "Oooops.. Shopify error. ".$cl;
+                //var_dump($server_output);
+                echo "Oooops.. Shopify error.. ".$cl.PHP_EOL;
+                echo "---------------------------------------------------------------------".PHP_EOL;
                 return false;
             }
             else {
@@ -211,11 +210,12 @@
                 $variantids = array();
                 foreach($product_output->product->variants as $vid => $variant){
                     $variantids[] = 
-                            array(
-                                'id'=>$variant->id, 
-                                'product_id' =>$variant->product_id,
-                                'image_id'=> $product_output->product->images[$vid+$fpcount]->id
+                        array(
+                            'id'=>$variant->id, 
+                            'product_id' =>$variant->product_id,
+                            'image_id'=> $product_output->product->images[$vid+$fpcount]->id
                         );
+                    echo "THIS".$product_output->product->images[$vid+$fpcount]->id;
                 }
                 $product_update = array(
                     'id' => $product_output->product->id,
@@ -239,13 +239,14 @@
                     curl_setopt ($ch2, CURLOPT_CAINFO, "C:/Server/cacert.pem");
                     $server_output_update = curl_exec ($ch2); 
 
-                    var_dump($server_output_update);
+                    //var_dump($server_output_update);
                     curl_close ($ch2); //close the connection
+                    echo PHP_EOL."Item successfully uploaded ".$cl.PHP_EOL;
                     echo "---------------------------------------------------------------------------------------------------------------------------------------".PHP_EOL;
 
             }
             else {
-                echo "Failed to upload ".$cl;
+                echo "Failed to upload ".$cl.PHP_EOL;
             }
 
         }
