@@ -27,15 +27,14 @@
     else {
         echo 'N/A'.PHP_EOL;
     }
-    
-    
+
     /* ===================== ===================== FUNCTIONS ===================== ===================== */
-    
+
     function generate_listing($cl,$brand) {
 
         $customlabels = array();
         $channel = ChannelFactory::create(4); //Amazon UK1 - UK
-                 
+
         $customlabels[] = $cl;
         $clinfo = new CustomLabelInfo($cl);
         $description = set_brand_description($cl);
@@ -91,15 +90,15 @@
         }
 
         $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
-        
-        $imgs = explode(";",$images);  
+        $imgs = explode(";",$images);
         foreach ($imgs as $key => $img) {
             if(!Pictures::IsATGImageURL($img)){
                 echo "Image not available | ".$cl." | ".$img.PHP_EOL;
                 return false;
             }
             $imagesource[] = array(
-                'src' => $img
+                "filename" => "img".($key+1).".jpg",
+                'attachment' => base64_encode(file_get_contents($img))
             );
         }
         $fpcount = count($imgs);
@@ -110,7 +109,7 @@
             foreach($var->Units as $unit) {
 
                 $vprice = $variations['Price'][$unit->UnitLabel]['Price'];
-                $variants[] = 
+                $variants[] =
                     array(
                         'title' => $var->DesignName,
                         'option1' => $var->DesignName,
@@ -121,11 +120,12 @@
                         'inventory_management' => 'shopify',
                         'taxable' => false,
                         'requires_shipping' => true
-                    ); 
+                    );
 
                 $imagesource[] = array(
-                        'src' => $unit->ImgURL
-                    );
+                    'filename' => $unit->SKU.".jpg",
+                    'attachment' => base64_encode(file_get_contents($unit->ImgURL))
+                );
             }
         }
 
@@ -153,17 +153,15 @@
                 $lineup_title,
                 $description[0],
                 $unit_title[0]
-                ],        
+                ],
             'published_status' => true,
             'variants' => $variants,
             'images' => $imagesource
         );
-        
+
         //var_dump($products);
         //exit;
 
-        
-        echo exec('curl -k -s https://URL');
 
         if($brand == 1) {
             //$baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
@@ -182,6 +180,7 @@
         var_dump($apiLimit,$productCount,$pages);
 
         try {
+            // 1ST API CALL
             $ch = curl_init($baseUrl.'products.json'); //set the url
             $data_string = json_encode(array('product'=>$products)); //encode the product as json
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");  //specify this as a POST
@@ -194,6 +193,7 @@
             //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); //disables all verification of SSL certificates
             curl_setopt ($ch, CURLOPT_CAINFO, "C:/Server/cacert.pem");
             $server_output = curl_exec ($ch); //get server output if you wish to error handle / debug
+            curl_close ($ch);
 
             if(strpos($server_output,"Something went wrong.") !== false) {
                 //var_dump($server_output);
@@ -203,52 +203,49 @@
             }
             else {
                 $product_output = json_decode($server_output);
-                var_dump($server_output,$product_output);
+                var_dump($product_output);
             }
 
             if(!empty($server_output) || !empty($product_output)) {
                 $variantids = array();
                 foreach($product_output->product->variants as $vid => $variant){
-                    $variantids[] = 
+                    $image_id = get_image_id($variant, $product_output->product->images);
+
+                    $variantids[] =
                         array(
-                            'id'=>$variant->id, 
+                            'id'=>$variant->id,
                             'product_id' =>$variant->product_id,
-                            'image_id'=> $product_output->product->images[$vid+$fpcount]->id
+                            'image_id'=> $image_id
                         );
-                    echo "THIS".$product_output->product->images[$vid+$fpcount]->id;
                 }
                 $product_update = array(
                     'id' => $product_output->product->id,
                     'variants' => $variantids
                 );
 
-                curl_close ($ch);
-                
-                // --------------------------------------------------------------------------
-
+                //2nd API CALL
                 $ch2 = curl_init($baseUrl.'products/'.$product_output->product->id.'.json');
-                $data_update = json_encode(array('product'=>$product_update));
-                    curl_setopt($ch2, CURLOPT_CUSTOMREQUEST, "PUT");  
-                    curl_setopt($ch2, CURLOPT_POSTFIELDS, $data_update);
-                    curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
-                    curl_setopt($ch2, CURLOPT_VERBOSE, true);
-                    curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
-                    'Content-Type: application/json',
-                    'Content-Length: ' . strlen($data_update))
-                    ); 
-                    curl_setopt ($ch2, CURLOPT_CAINFO, "C:/Server/cacert.pem");
-                    $server_output_update = curl_exec ($ch2); 
+                $data_update = json_encode(array("product"=>$product_update));
+                curl_setopt($ch2, CURLOPT_CUSTOMREQUEST, "PUT");
+                curl_setopt($ch2, CURLOPT_POSTFIELDS, $data_update);
+                curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch2, CURLOPT_VERBOSE, true);
+                curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+                'Content-Length: ' . strlen($data_update))
+                );
+                curl_setopt ($ch2, CURLOPT_CAINFO, "C:/Server/cacert.pem");
+                $server_output_update = curl_exec ($ch2);
 
-                    //var_dump($server_output_update);
-                    curl_close ($ch2); //close the connection
-                    echo PHP_EOL."Item successfully uploaded ".$cl.PHP_EOL;
-                    echo "---------------------------------------------------------------------------------------------------------------------------------------".PHP_EOL;
+                var_dump($data_update,$server_output_update);
+                curl_close ($ch2); //close the connection
+                echo PHP_EOL."Item successfully uploaded ".$cl.PHP_EOL;
+                echo "---------------------------------------------------------------------------------------------------------------------------------------".PHP_EOL;
 
             }
             else {
                 echo "Failed to upload ".$cl.PHP_EOL;
             }
-
         }
         catch(Exception $e) {
             trigger_error(sprintf(
@@ -256,6 +253,13 @@
             $e->getCode(), $e->getMessage()),
             E_USER_ERROR);
         }
-
     }
-    
+
+    function get_image_id($variant,$images){
+
+	foreach($images as $image){
+		if(strpos($image->src,$variant->sku) !== false){
+			return $image->id;
+		}
+	}
+    }
