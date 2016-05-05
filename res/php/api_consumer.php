@@ -183,10 +183,10 @@ while (count($ch->callbacks)) {
  */
 function generate_listing($msg) {
 
-    $obj = json_decode($msg->body);
-    $cl = $obj->f_custom_label;
+    $amqp_msg = json_decode($msg->body);
+    $cl = $amqp_msg->f_custom_label;
 
-    $logger = fopen("logs/".$obj->file_name,'a');
+    $logger = fopen("logs/".$amqp_msg->file_name,'a');
 
     try {
 
@@ -386,12 +386,12 @@ function generate_listing($msg) {
         }
     }
     catch(Exception $e) {
-        $l = fopen("shopify_exception.log",'a');
-        $obj->date = date("Y-m-d H:i:s");
-        $obj->error = $e->getMessage();
-        $obj->trace = $e->getTraceAsString();
+        $l = fopen("shopify_exception_".$amqp_msg->file_name,'a');
+        $amqp_msg->date = date("Y-m-d H:i:s");
+        $amqp_msg->error = $e->getMessage();
+        $amqp_msg->trace = $e->getTraceAsString();
         if(flock($l,LOCK_EX)){
-            fputcsv($l,(array)$obj);
+            fputcsv($l,(array)$amqp_msg);
         }
         fclose($l);
 
