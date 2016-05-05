@@ -12,14 +12,58 @@
 </head>
 
 <body>
-    
+    <?php $brands_sel = array(
+    'Support British Soldiers Official'=>'sbs',
+    'One Direction'=>'1d',
+    'Liverpool Football Club'=>'lfc',
+    'Been Trill'=>'bt',
+    'Cosmopolitan'=>'csp',
+    'One Direction Custom'=>'1d',
+    'One Direction Custom Christmas'=>'1d',
+    'Liverpool Football Club Custom'=>'lfc',
+    'Andi GreyScale'=>'ag',
+    '5 Seconds of Summer'=>'5sos',
+    'Brandalised'=>'br',
+    'Manchester City Football Club'=>'mc',
+    'Frida Kahlo'=>'fk',
+    'Ann Stokes'=>'as',
+    'Team GB'=>'gb',
+    'HBO Game of Thrones'=>'gt',
+    'The Walking Dead'=>'twd',
+    'AC/DC'=>'acdc',
+    'Orphan Black'=>'ob',
+    'Emoji'=>'emoj',
+    'Newcastle United Football Club'=>'nufc',
+    'TV Boy'=>'tvb',
+    'Bravado Justin Bieber'=>'bvjb',
+    'Bioworkz'=>'biow',
+    'Westminster'=>'wmin',
+    'Nene Thomas'=>'ntho',
+    'Bravado Rita Ora'=>'bvrit',
+    'Selina Fenech'=>'sfen',
+    'ArtPopTart'=>'artp',
+    'Dean Russo'=>'dean',
+    'Bravado Ariana Grande'=>'bvari',
+    'Bravado The Rolling Stones'=>'bvrs',
+    'Bravado Guns \'N Roses'=>'bvguns',
+    'Carrie Schmitt'=>'csch',
+    'Angelo Cerantola'=>'angc',
+    'Marc Allante'=>'marc',
+    'Thomas Barbey'=>'thob',
+    'DawgArt'=>'dawg',
+    'Natasha Wescoat'=>'natw',
+    ); ?>
     <form id="" class="form-horizontal" role="form" method="post" action="" enctype="multipart/form-data">
         Choose Brand : 
         <select name="select-brand">
             <option> - Select - </option>
-            <option value="1">Headcase Designs</option>
-            <option value="2">Ecell - Licensed Products</option>
+            <?php
+            foreach($brands_sel as $brand_name => $brand_key){
+                echo "<option value='$brand_key'>$brand_name</option>";
+            }
+            ?>
         </select><br/>
+
         <label for="" class="col-sm-2 control-label">Upload File :</label>
         <input type="file" id="file"  name="file" class="form-control" required/><br/>
         <button type="submit" name="btn-uploadfile" class="btn btn-default"> UPLOAD</button>
