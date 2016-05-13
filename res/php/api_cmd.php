@@ -13,19 +13,22 @@
         require_once(CLASSES . strtolower($class_name) . '.class.php');
     }
 
+    if(empty($argv[1])){
+        die("no file provided.");
+    }
+    if(empty($argv[2])){
+        die("no brand provided.");
+    }
+
     $txt = $argv[1];
     $brand = $argv[2];
     $file = fopen($txt,'r');
 
-    if(empty($txt)){
-        die("no file provided.");
-    }
-    else if(empty($brand)){
-        die("no brand provided.");
-    }
-
     if(is_resource($file)) {
         while($row = fgetcsv($file)) {
+            if($row[0] == 'f_custom_label' || $row[0] == 'Custom Label'){
+                continue;
+            }
             generate_listing($row[0],$brand,$txt);
         }
     }
@@ -41,10 +44,8 @@
         
         try {
 
-            $customlabels = array();
             $channel = ChannelFactory::create(4); //Amazon UK1 - UK
 
-            $customlabels[] = $cl;
             $clinfo = new CustomLabelInfo($cl);
             $description = set_brand_description($cl);
 
@@ -101,6 +102,9 @@
             $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
             $imgs = explode(";",$images);
             foreach ($imgs as $key => $img) {
+                if(empty($img)){
+                    continue;
+                }
                 if(!Pictures::IsATGImageURL($img)){
                     echo "Image not available | ".$cl." | ".$img.PHP_EOL;
                     return false;
@@ -110,8 +114,6 @@
                     'attachment' => base64_encode(file_get_contents($img))
                 );
             }
-            $fpcount = count($imgs);
-
 
             foreach($variations as $var) {
                 if(!isset($var->Units)){continue;}
@@ -131,6 +133,9 @@
                             'requires_shipping' => true
                         );
 
+                    if(!Pictures::IsATGImageURL($unit->ImgURL)){
+                        throw new Exception("Image not available | ".$unit->SKU." | ".$unit->ImgURL);
+                    }
                     $imagesource[] = array(
                         'filename' => $unit->SKU.".jpg",
                         'attachment' => base64_encode(file_get_contents($unit->ImgURL))
@@ -140,6 +145,7 @@
 
             $lineup     = $clinfo->familyCode();
             $unit_id    = $clinfo->getUnitID();
+
             $lineup_titles  = Titles::GetLineupTitle($lineup, $channel->language_id);
             $lineup_title = ucwords(strtolower($lineup_titles[0]));
             $title = Titles::GenerateTitle($clinfo,$channel);
@@ -176,11 +182,27 @@
             }
 
             $headers = get_headers($baseUrl.'shop.json', 1);
+            $tries=3;
+            while($tries-- > 0 && empty($headers)){
+                $headers = get_headers($baseUrl.'shop.json', 1);
+            }
+            if(empty($headers)){
+                throw new Exception("Failed to get shopify headers");
+            }
             $apiLimit = $headers['HTTP_X_SHOPIFY_SHOP_API_CALL_LIMIT'];
+            $tries = 3;
+
+            do{
+                $response = file_get_contents($baseUrl.'products/count.json'); //request from the shopify api
+            }
+            while(empty($response) && $tries-- > 0 );
+            if(empty($response)){
+                throw new Exception("Failed to get shopify response");
+            }
             $response = json_decode(file_get_contents($baseUrl.'products/count.json')); 
             $productCount = $response->count;
             $pages = ceil($productCount/250);
-            var_dump($apiLimit,$productCount,$pages);
+            //var_dump($apiLimit,$productCount,$pages);
 
                 // 1ST API CALL
                 $ch = curl_init($baseUrl.'products.json');
@@ -205,7 +227,7 @@
                     var_dump($product_output);
                 }
 
-                if(!empty($server_output) || !empty($product_output)) {
+                if(!empty($server_output) && !empty($product_output)) {
                     $variantids = array();
                     foreach($product_output->product->variants as $vid => $variant){
                         $image_id = get_image_id($variant, $product_output->product->images);

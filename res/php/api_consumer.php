@@ -247,6 +247,9 @@ function generate_listing($msg) {
     $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
     $imgs = explode(";",$images);
     foreach ($imgs as $key => $img) {
+    	if(empty($img)){
+    		continue;
+    	}
         if(!Pictures::IsATGImageURL($img)){
             throw new Exception("Image not available | ".$cl." | ".$img);
         }
@@ -315,8 +318,24 @@ function generate_listing($msg) {
     //echo 'Ecell - Licensed Products'.PHP_EOL;
 
     $headers = get_headers($baseUrl.'shop.json', 1);
+    $tries=3;
+    while($tries-- > 0 && empty($headers)){
+    	$headers = get_headers($baseUrl.'shop.json', 1);
+    }
+    if(empty($headers)){
+    	throw new Exception("Failed to get shopify headers");
+    }
     $apiLimit = $headers['HTTP_X_SHOPIFY_SHOP_API_CALL_LIMIT'];
-    $response = json_decode(file_get_contents($baseUrl.'products/count.json')); //request from the shopify api
+    $tries = 3;
+    
+    do{
+    	$response = file_get_contents($baseUrl.'products/count.json'); //request from the shopify api
+    }
+    while(empty($response) && $tries-- > 0 );
+    if(empty($response)){
+    	throw new Exception("Failed to get shopify response");
+    }
+    $response = json_decode($response); //request from the shopify api
     $productCount = $response->count; //get the count parameter
     $pages = ceil($productCount/250); //get the amount of pages with max 250 products per page
     fwrite($logger,$cl." API Limit: ".$apiLimit.", ProductCount: ".$productCount.", Page: ".$pages.PHP_EOL);
@@ -347,7 +366,7 @@ function generate_listing($msg) {
             fwrite($logger,$cl." ServerOutput:".$server_output.PHP_EOL);
         }
 
-        if(!empty($server_output) || !empty($product_output)) {
+        if(!empty($server_output) && !empty($product_output)) {
             $variantids = array();
             foreach($product_output->product->variants as $vid => $variant){
                 $image_id = get_image_id($variant, $product_output->product->images);
