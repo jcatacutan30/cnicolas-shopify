@@ -2,7 +2,7 @@
 <html>
     
 <head>
-    <title>shopify api</title>
+    <title>Shopify API</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--    <link rel="icon" href="includes/icon.png"/>
     <link rel="stylesheet" type="text/css" href="includes/css/bootstrap-theme.css" />
@@ -13,31 +13,31 @@
 
 <body>
     <?php $brands_sel = array(
-    'Support British Soldiers Official'=>'sbs',
-    'One Direction'=>'1d',
-    'Liverpool Football Club'=>'lfc',
-    'Been Trill'=>'bt',
-    'Cosmopolitan'=>'csp',
-    'One Direction Custom'=>'1d',
+    'SBS - Support British Soldiers Official'=>'sbs',
+    '1D - One Direction'=>'1d',
+    'LFC - Liverpool Football Club'=>'lfc',
+    'BT - Been Trill'=>'bt',
+    'CSP - Cosmopolitan'=>'csp',
+    /*'One Direction Custom'=>'1d',
     'One Direction Custom Christmas'=>'1d',
-    'Liverpool Football Club Custom'=>'lfc',
-    'Andi GreyScale'=>'ag',
-    '5 Seconds of Summer'=>'5sos',
-    'Brandalised'=>'br',
-    'Manchester City Football Club'=>'mc',
-    'Frida Kahlo'=>'fk',
-    'Ann Stokes'=>'as',
-    'Team GB'=>'gb',
-    'HBO Game of Thrones'=>'gt',
-    'The Walking Dead'=>'twd',
+    'Liverpool Football Club Custom'=>'lfc',*/
+    'AG - Andi GreyScale'=>'ag',
+    '5SOS - 5 Seconds of Summer'=>'5sos',
+    'BR - Brandalised'=>'br',
+    'MCFC - Manchester City Football Club'=>'mc',
+    'FK - Frida Kahlo'=>'fk',
+    'AS - Anne Stokes'=>'as',
+    'GB - Team GB'=>'gb',
+    'GT - HBO Game of Thrones'=>'gt',
+    'TWD - The Walking Dead'=>'twd',
+    'NUFC - Newcastle United Football Club'=>'nufc',
+    'BVJB - Bravado Justin Bieber'=>'bvjb',
+    'BIOW - Bioworkz'=>'biow',
+    'WMIN - Westminster City Council'=>'wmin',
     'AC/DC'=>'acdc',
     'Orphan Black'=>'ob',
-    'Emoji'=>'emoj',
-    'Newcastle United Football Club'=>'nufc',
+    'EMOJ - Emoji'=>'emoj',
     'TV Boy'=>'tvb',
-    'Bravado Justin Bieber'=>'bvjb',
-    'Bioworkz'=>'biow',
-    'Westminster'=>'wmin',
     'Nene Thomas'=>'ntho',
     'Bravado Rita Ora'=>'bvrit',
     'Selina Fenech'=>'sfen',

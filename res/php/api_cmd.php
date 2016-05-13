@@ -17,249 +17,251 @@
     $brand = $argv[2];
     $file = fopen($txt,'r');
 
+    if(empty($txt)){
+        die("no file provided.");
+    }
+    else if(empty($brand)){
+        die("no brand provided.");
+    }
+
     if(is_resource($file)) {
         while($row = fgetcsv($file)) {
-
-            generate_listing($row[0],$brand);
-            //break;
+            generate_listing($row[0],$brand,$txt);
         }
     }
     else {
         echo 'N/A'.PHP_EOL;
     }
 
-    /* ===================== ===================== FUNCTIONS ===================== ===================== */
+    /* ========================================== FUNCTIONS ========================================== */
 
-    function generate_listing($cl,$brand) {
-
-        $customlabels = array();
-        $channel = ChannelFactory::create(4); //Amazon UK1 - UK
-
-        $customlabels[] = $cl;
-        $clinfo = new CustomLabelInfo($cl);
-        $description = set_brand_description($cl);
-
-        $variants = array();
-        $imagesource = array();
-        $skus = array();
-
-        $variations = Variations::GetLineupLabels($clinfo->getDesignIDs());
-        $units = array();
-
-        $unit = Units::GetUnit($clinfo->getUnitID());
-        $units[$unit->UnitID] = $unit;
-
-        foreach($variations as $d_id => &$d){
-
-            foreach($units as $unit_id => $unit){
-                if(!isset($variations[$d_id]->Units)){
-                    $variations[$d_id]->Units = array();
-                }
-                $obj = clone $unit;
-                $cla = explode("-",$cl);
-                $cla = $cla[0];
-                $obj->SKU = $cla."-".$unit->UnitLabel . "-" . $d->LineupLabel . "-" . $d->DesignLabel;
-                $obj->ImgURL = Pictures::GenerateATGImageURL($obj->SKU);
-                $obj->UnqID = $unit_id.$clinfo->getProductColorID().$d_id;
-                $obj->VarID = $unit_id.$d_id;
-                $skus[] = $obj->SKU;
-                $variations[$d_id]->Units[$unit_id] = $obj;
-            }
-        }
-
-        //Setup Design Names
-        $design_names = $clinfo->getDesignNames($channel->language_id);
-        foreach($design_names as $design){
-            $design = (object)$design;
-            if(isset($variations[$design->DesignID])&& empty($variations[$design->DesignID]->DesignName)){
-                $variations[$design->DesignID]->DesignName = $design->Title;
-            }
-        }
-
-        //Setup Prices
-        $prices = Prices::GetPrices(
-            $clinfo->getBrandID(),
-            $clinfo->getProductColorID(),
-            $channel->country_id,
-            array($unit->UnitID)
-        );
-
-        $variations['Price'] = array();
-        foreach($prices as $price){
-            $variations['Price'][$price['UnitLabel']] = $price;
-        }
-
-        $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
-        $imgs = explode(";",$images);
-        foreach ($imgs as $key => $img) {
-            if(!Pictures::IsATGImageURL($img)){
-                echo "Image not available | ".$cl." | ".$img.PHP_EOL;
-                return false;
-            }
-            $imagesource[] = array(
-                "filename" => "img".($key+1).".jpg",
-                'attachment' => base64_encode(file_get_contents($img))
-            );
-        }
-        $fpcount = count($imgs);
-
-
-        foreach($variations as $var) {
-            if(!isset($var->Units)){continue;}
-            foreach($var->Units as $unit) {
-
-                $vprice = $variations['Price'][$unit->UnitLabel]['Price'];
-                $variants[] =
-                    array(
-                        'title' => $var->DesignName,
-                        'option1' => $var->DesignName,
-                        'price' => $vprice,
-                        'sku' => $unit->SKU,
-                        'inventory_policy' => 'deny',
-                        'inventory_quantity' => '9999',
-                        'inventory_management' => 'shopify',
-                        'taxable' => false,
-                        'requires_shipping' => true
-                    );
-
-                $imagesource[] = array(
-                    'filename' => $unit->SKU.".jpg",
-                    'attachment' => base64_encode(file_get_contents($unit->ImgURL))
-                );
-            }
-        }
-
-        $lineup     = $clinfo->familyCode();
-        $unit_id    = $clinfo->getUnitID();
-
+    function generate_listing($cl,$brand,$txt) {
+        
+        $logger = fopen("logs/".$txt,'a');
+        
         try {
 
+            $customlabels = array();
+            $channel = ChannelFactory::create(4); //Amazon UK1 - UK
+
+            $customlabels[] = $cl;
+            $clinfo = new CustomLabelInfo($cl);
+            $description = set_brand_description($cl);
+
+            $variants = array();
+            $imagesource = array();
+            $skus = array();
+
+            $variations = Variations::GetLineupLabels($clinfo->getDesignIDs());
+            $units = array();
+
+            $unit = Units::GetUnit($clinfo->getUnitID());
+            $units[$unit->UnitID] = $unit;
+
+            foreach($variations as $d_id => &$d){
+
+                foreach($units as $unit_id => $unit){
+                    if(!isset($variations[$d_id]->Units)){
+                        $variations[$d_id]->Units = array();
+                    }
+                    $obj = clone $unit;
+                    $cla = explode("-",$cl);
+                    $cla = $cla[0];
+                    $obj->SKU = $cla."-".$unit->UnitLabel . "-" . $d->LineupLabel . "-" . $d->DesignLabel;
+                    $obj->ImgURL = Pictures::GenerateATGImageURL($obj->SKU);
+                    $obj->UnqID = $unit_id.$clinfo->getProductColorID().$d_id;
+                    $obj->VarID = $unit_id.$d_id;
+                    $skus[] = $obj->SKU;
+                    $variations[$d_id]->Units[$unit_id] = $obj;
+                }
+            }
+
+            //Setup Design Names
+            $design_names = $clinfo->getDesignNames($channel->language_id);
+            foreach($design_names as $design){
+                $design = (object)$design;
+                if(isset($variations[$design->DesignID])&& empty($variations[$design->DesignID]->DesignName)){
+                    $variations[$design->DesignID]->DesignName = $design->Title;
+                }
+            }
+
+            //Setup Prices
+            $prices = Prices::GetPrices(
+                $clinfo->getBrandID(),
+                $clinfo->getProductColorID(),
+                $channel->country_id,
+                array($unit->UnitID)
+            );
+
+            $variations['Price'] = array();
+            foreach($prices as $price){
+                $variations['Price'][$price['UnitLabel']] = $price;
+            }
+
+            $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
+            $imgs = explode(";",$images);
+            foreach ($imgs as $key => $img) {
+                if(!Pictures::IsATGImageURL($img)){
+                    echo "Image not available | ".$cl." | ".$img.PHP_EOL;
+                    return false;
+                }
+                $imagesource[] = array(
+                    "filename" => "img".($key+1).".jpg",
+                    'attachment' => base64_encode(file_get_contents($img))
+                );
+            }
+            $fpcount = count($imgs);
+
+
+            foreach($variations as $var) {
+                if(!isset($var->Units)){continue;}
+                foreach($var->Units as $unit) {
+
+                    $vprice = $variations['Price'][$unit->UnitLabel]['Price'];
+                    $variants[] =
+                        array(
+                            'title' => $var->DesignName,
+                            'option1' => $var->DesignName,
+                            'price' => $vprice,
+                            'sku' => $unit->SKU,
+                            'inventory_policy' => 'deny',
+                            'inventory_quantity' => '9999',
+                            'inventory_management' => 'shopify',
+                            'taxable' => false,
+                            'requires_shipping' => true
+                        );
+
+                    $imagesource[] = array(
+                        'filename' => $unit->SKU.".jpg",
+                        'attachment' => base64_encode(file_get_contents($unit->ImgURL))
+                    );
+                }
+            }
+
+            $lineup     = $clinfo->familyCode();
+            $unit_id    = $clinfo->getUnitID();
             $lineup_titles  = Titles::GetLineupTitle($lineup, $channel->language_id);
             $lineup_title = ucwords(strtolower($lineup_titles[0]));
             $title = Titles::GenerateTitle($clinfo,$channel);
             $unit_title = Titles::GetUnitTitles($unit_id,$channel);
-        }
-        catch(Exception $e) {
-            echo $e->getMessage();
-        }
 
-        $products = array(
-            'handle' => $cl,
-            'title' => $title,
-            'body_html' => $description[1],
-            'vendor' => 'Ecell',
-            'product_type' => $description[0],
-            'tags' => [
-                $lineup_title,
-                $description[0],
-                $unit_title[0]
-                ],
-            'published_status' => true,
-            'variants' => $variants,
-            'images' => $imagesource
-        );
+    //        }
+    //        catch(Exception $e) {
+    //            echo $e->getMessage();
+    //        }
 
-        //var_dump($products);
-        //exit;
+            $products = array(
+                'handle' => $cl,
+                'title' => $title,
+                'body_html' => $description[1],
+                'vendor' => 'Ecell',
+                'product_type' => $description[0],
+                'tags' => [
+                    $lineup_title,
+                    $description[0],
+                    $unit_title[0]
+                    ],
+                'published_status' => true,
+                'variants' => $variants,
+                'images' => $imagesource
+            );
 
+            if($brand == 1) {
+                //$baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
+                echo 'Head Case Designs'.PHP_EOL;
+            }
+            else {
+                $baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
+                echo 'Ecell - Licensed Products'.PHP_EOL;
+            }
 
-        if($brand == 1) {
-            //$baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
-            echo 'Head Case Designs'.PHP_EOL;
-        }
-        else {
-            $baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
-            echo 'Ecell - Licensed Products'.PHP_EOL;
-        }
+            $headers = get_headers($baseUrl.'shop.json', 1);
+            $apiLimit = $headers['HTTP_X_SHOPIFY_SHOP_API_CALL_LIMIT'];
+            $response = json_decode(file_get_contents($baseUrl.'products/count.json')); 
+            $productCount = $response->count;
+            $pages = ceil($productCount/250);
+            var_dump($apiLimit,$productCount,$pages);
 
-        $headers = get_headers($baseUrl.'shop.json', 1);
-        $apiLimit = $headers['HTTP_X_SHOPIFY_SHOP_API_CALL_LIMIT'];
-        $response = json_decode(file_get_contents($baseUrl.'products/count.json')); //request from the shopify api
-        $productCount = $response->count; //get the count parameter
-        $pages = ceil($productCount/250); //get the amount of pages with max 250 products per page
-        var_dump($apiLimit,$productCount,$pages);
-
-        try {
-            // 1ST API CALL
-            $ch = curl_init($baseUrl.'products.json'); //set the url
-            $data_string = json_encode(array('product'=>$products)); //encode the product as json
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");  //specify this as a POST
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string); //set the POST string
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); //specify return value as string
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                // 1ST API CALL
+                $ch = curl_init($baseUrl.'products.json');
+                $data_string = json_encode(array('product'=>$products));
+                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); 
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                     'Content-Type: application/json',
                     'Content-Length: ' . strlen($data_string))
-            ); //specify that this is a JSON call
-            //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); //disables all verification of SSL certificates
-            curl_setopt ($ch, CURLOPT_CAINFO, "C:/Server/cacert.pem");
-            $server_output = curl_exec ($ch); //get server output if you wish to error handle / debug
-            curl_close ($ch);
+                );
 
-            if(strpos($server_output,"Something went wrong.") !== false) {
-                //var_dump($server_output);
-                echo "Oooops.. Shopify error.. ".$cl.PHP_EOL;
-                echo "---------------------------------------------------------------------".PHP_EOL;
-                return false;
-            }
-            else {
-                $product_output = json_decode($server_output);
-                var_dump($product_output);
-            }
+                curl_setopt ($ch, CURLOPT_CAINFO, "C:/Server/cacert.pem");
+                $server_output = curl_exec ($ch);
+                curl_close ($ch);
 
-            if(!empty($server_output) || !empty($product_output)) {
-                $variantids = array();
-                foreach($product_output->product->variants as $vid => $variant){
-                    $image_id = get_image_id($variant, $product_output->product->images);
-
-                    $variantids[] =
-                        array(
-                            'id'=>$variant->id,
-                            'product_id' =>$variant->product_id,
-                            'image_id'=> $image_id
-                        );
+                if(strpos($server_output,"Something went wrong.") !== false) {
+                    throw new Exception("Oooops.. Shopify error.. ".$cl.". ServerOutput:".$server_output);
                 }
-                $product_update = array(
-                    'id' => $product_output->product->id,
-                    'variants' => $variantids
-                );
+                else {
+                    $product_output = json_decode($server_output);
+                    var_dump($product_output);
+                }
 
-                //2nd API CALL
-                $ch2 = curl_init($baseUrl.'products/'.$product_output->product->id.'.json');
-                $data_update = json_encode(array("product"=>$product_update));
-                curl_setopt($ch2, CURLOPT_CUSTOMREQUEST, "PUT");
-                curl_setopt($ch2, CURLOPT_POSTFIELDS, $data_update);
-                curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch2, CURLOPT_VERBOSE, true);
-                curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
-                'Content-Type: application/json',
-                'Content-Length: ' . strlen($data_update))
-                );
-                curl_setopt ($ch2, CURLOPT_CAINFO, "C:/Server/cacert.pem");
-                $server_output_update = curl_exec ($ch2);
+                if(!empty($server_output) || !empty($product_output)) {
+                    $variantids = array();
+                    foreach($product_output->product->variants as $vid => $variant){
+                        $image_id = get_image_id($variant, $product_output->product->images);
 
-                var_dump($data_update,$server_output_update);
-                curl_close ($ch2); //close the connection
-                echo PHP_EOL."Item successfully uploaded ".$cl.PHP_EOL;
-                echo "---------------------------------------------------------------------------------------------------------------------------------------".PHP_EOL;
+                        $variantids[] =
+                            array(
+                                'id'=>$variant->id,
+                                'product_id' =>$variant->product_id,
+                                'image_id'=> $image_id
+                            );
+                    }
+                    $product_update = array(
+                        'id' => $product_output->product->id,
+                        'variants' => $variantids
+                    );
 
+                    //2nd API CALL
+                    $ch2 = curl_init($baseUrl.'products/'.$product_output->product->id.'.json');
+                    $data_update = json_encode(array("product"=>$product_update));
+                    curl_setopt($ch2, CURLOPT_CUSTOMREQUEST, "PUT");
+                    curl_setopt($ch2, CURLOPT_POSTFIELDS, $data_update);
+                    curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($ch2, CURLOPT_VERBOSE, true);
+                    curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
+                        'Content-Type: application/json',
+                        'Content-Length: ' . strlen($data_update))
+                    );
+                    curl_setopt ($ch2, CURLOPT_CAINFO, "C:/Server/cacert.pem");
+                    $server_output_update = curl_exec ($ch2);
+
+                    fwrite($logger,$cl." UpdateOutput".$server_output_update.PHP_EOL);
+                    curl_close ($ch2);
+                }
+                else {
+                    throw new Exception("Failed to upload ".$cl.", ServerOutput:".$server_output.", ProductOutput:".$product_output);
+                }
             }
-            else {
-                echo "Failed to upload ".$cl.PHP_EOL;
+            catch(Exception $e) {
+                $l = fopen("shopify_exception_".$txt,'a');
+                if(flock($l,LOCK_EX)){
+                    fputcsv($l,array(
+                        date("Y-m-d H:i:s"),
+                        $cl,
+                        json_encode($e->getMessage()),
+                        json_encode($e->getTraceAsString())
+                        )
+                    );
+                }
+                fclose($l);
             }
-        }
-        catch(Exception $e) {
-            trigger_error(sprintf(
-            'Curl failed with error #%d: %s',
-            $e->getCode(), $e->getMessage()),
-            E_USER_ERROR);
-        }
     }
 
     function get_image_id($variant,$images){
-
-	foreach($images as $image){
-		if(strpos($image->src,$variant->sku) !== false){
-			return $image->id;
-		}
-	}
+        foreach($images as $image){
+            if(strpos($image->src,$variant->sku) !== false){
+                return $image->id;
+            }
+        }
     }
