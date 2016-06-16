@@ -16,12 +16,8 @@
     if(empty($argv[1])){
         die("no file provided.");
     }
-    if(empty($argv[2])){
-        die("no brand provided.");
-    }
 
     $txt = $argv[1];
-    $brand = $argv[2];
     $file = fopen($txt,'r');
 
     if(is_resource($file)) {
@@ -29,7 +25,7 @@
             if($row[0] == 'f_custom_label' || $row[0] == 'Custom Label'){
                 continue;
             }
-            generate_listing($row[0],$brand,$txt);
+            generate_listing($row[0],$txt);
         }
     }
     else {
@@ -38,10 +34,11 @@
 
     /* ========================================== FUNCTIONS ========================================== */
 
-    function generate_listing($cl,$brand,$txt) {
-        
+    function generate_listing($cl,$txt) {
+
         $logger = fopen("logs/".$txt,'a');
-        
+        $dbase = new PDO_Database("live","cfxb2b_db");
+
         try {
 
             $channel = ChannelFactory::create(4); //Amazon UK1 - UK
@@ -72,6 +69,7 @@
                     $obj->ImgURL = Pictures::GenerateATGImageURL($obj->SKU);
                     $obj->UnqID = $unit_id.$clinfo->getProductColorID().$d_id;
                     $obj->VarID = $unit_id.$d_id;
+                    
                     $skus[] = $obj->SKU;
                     $variations[$d_id]->Units[$unit_id] = $obj;
                 }
@@ -84,19 +82,6 @@
                 if(isset($variations[$design->DesignID])&& empty($variations[$design->DesignID]->DesignName)){
                     $variations[$design->DesignID]->DesignName = $design->Title;
                 }
-            }
-
-            //Setup Prices
-            $prices = Prices::GetPrices(
-                $clinfo->getBrandID(),
-                $clinfo->getProductColorID(),
-                $channel->country_id,
-                array($unit->UnitID)
-            );
-
-            $variations['Price'] = array();
-            foreach($prices as $price){
-                $variations['Price'][$price['UnitLabel']] = $price;
             }
 
             $images = Pictures::GenerateVariationListingPictureDetails($clinfo,$channel,$variations);
@@ -118,13 +103,13 @@
             foreach($variations as $var) {
                 if(!isset($var->Units)){continue;}
                 foreach($var->Units as $unit) {
-
-                    $vprice = $variations['Price'][$unit->UnitLabel]['Price'];
+                    $child_cl = new CustomLabelInfo($unit->SKU);
+                    $vprice = Prices::GetPrice($child_cl,$channel);
                     $variants[] =
                         array(
                             'title' => $var->DesignName,
                             'option1' => $var->DesignName,
-                            'price' => $vprice,
+                            'price' => $vprice ->Price,
                             'sku' => $unit->SKU,
                             'inventory_policy' => 'deny',
                             'inventory_quantity' => '9999',
@@ -151,11 +136,6 @@
             $title = Titles::GenerateTitle($clinfo,$channel);
             $unit_title = Titles::GetUnitTitles($unit_id,$channel);
 
-    //        }
-    //        catch(Exception $e) {
-    //            echo $e->getMessage();
-    //        }
-
             $products = array(
                 'handle' => $cl,
                 'title' => $title,
@@ -172,17 +152,9 @@
                 'images' => $imagesource
             );
 
-            if($brand == 1) {
-                //$baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
-                echo 'Head Case Designs'.PHP_EOL;
-            }
-            else {
-                $baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
-                echo 'Ecell - Licensed Products'.PHP_EOL;
-            }
-
+            $baseUrl = 'https://b9a8f1d51671bebe0e5d8ff9affa7c88:2195696f4ae75c24e5289ee516936da9@headcasedesigns.myshopify.com/admin/';
             $headers = get_headers($baseUrl.'shop.json', 1);
-            $tries=3;
+            $tries = 3;
             while($tries-- > 0 && empty($headers)){
                 $headers = get_headers($baseUrl.'shop.json', 1);
             }
@@ -202,7 +174,7 @@
             $response = json_decode(file_get_contents($baseUrl.'products/count.json')); 
             $productCount = $response->count;
             $pages = ceil($productCount/250);
-            //var_dump($apiLimit,$productCount,$pages);
+            fwrite($logger,$cl." API Limit: ".$apiLimit.", ProductCount: ".$productCount.", Page: ".$pages.PHP_EOL);
 
                 // 1ST API CALL
                 $ch = curl_init($baseUrl.'products.json');
@@ -224,7 +196,7 @@
                 }
                 else {
                     $product_output = json_decode($server_output);
-                    var_dump($product_output);
+                    fwrite($logger,$cl." ServerOutput:".$server_output.PHP_EOL);
                 }
 
                 if(!empty($server_output) && !empty($product_output)) {
@@ -260,6 +232,30 @@
 
                     fwrite($logger,$cl." UpdateOutput".$server_output_update.PHP_EOL);
                     curl_close ($ch2);
+
+                    //insert product details to dbase
+                    $sql = "INSERT INTO shopify_listings
+                            (ProductID,Handle,Title,DateInserted)
+                            VALUES (:productid,:handle,:title,NOW())";
+
+                    if($prep = $dbase->prepare($sql)) {
+                        $productid = $product_output->product->id;
+                        $handle = $cl;
+                        $prodtitle = $title;
+
+                        $prep->bindParam(":productid", $productid, PDO::PARAM_INT);
+                        $prep->bindParam(":handle", $handle, PDO::PARAM_INT);
+                        $prep->bindParam(":title", $prodtitle, PDO::PARAM_INT);
+
+                        if($prep->execute()) {
+                            echo "Item successfully inserted to DB!".PHP_EOL;
+                            $prep->closeCursor();
+                        }
+                        else {
+                            throw new Exception("Failed to insert {$handle} in the database!", $code, $previous);
+                        }
+                    }
+
                 }
                 else {
                     throw new Exception("Failed to upload ".$cl.", ServerOutput:".$server_output.", ProductOutput:".$product_output);
@@ -278,6 +274,7 @@
                 }
                 fclose($l);
             }
+            $dbase = null;
     }
 
     function get_image_id($variant,$images){

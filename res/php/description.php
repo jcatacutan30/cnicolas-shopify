@@ -1,15 +1,15 @@
 <?php
 
 function set_brand_description($cl) {
-    
+
     $casetypelist = array (
         "Hard Back Case"=>"BC",
         "Hybrid Case"=>"HY",
         "Soft Gel Case"=>"TP",
         "Replacement Battery Cover"=>"RB",
         "Aluminium Bumper Slider Case"=>"11",
-        
         "Leather Book Wallet Case Cover"=>"LB",
+
         "Liquid Glitter Case Cover"=>"06",
         "Leather Back Case Cover"=>"08",
         "Synthetic Leather Strap"=>"34",
@@ -19,97 +19,122 @@ function set_brand_description($cl) {
         "Premium Leather Wallet Case Cover"=>"42",
         "Leather Pouch Case"=>"44",
         "Leather Wallet Pouch Case"=>"45",
-        
+
     );
-    
-    $clinfo = new CustomLabelInfo($cl);         
+
+    $clinfo = new CustomLabelInfo($cl);
     $ctype = $clinfo->productCode();
     $brandlabel = strtoupper($clinfo->brandName());
-    
+
     switch($brandlabel) {
         case "SBS":
             $brand = "Official Support British Soldiers merchandise";
             break;
-        
+
         case "1D":
             $brand = "Official licensed One Direction product";
             break;
-        
+
         case "LFC":
             $brand = "Official licensed Liverpool Football Club product";
             break;
-        
+
         case "BT":
             $brand = "Official licensed Been Trill product";
             break;
-        
+
         case "CSP":
             $brand = "Official licensed Cosmopolitan product";
             break;
-        
+
         case "AG":
             $brand = "Official licensed Andi GreyScale product";
             break;
-        
+
         case "5SOS":
             $brand = "Official 5 Seconds of Summer product";
             break;
-        
+
         case "BR":
             $brand = "Official Brandalised product";
             break;
-        
+
         case "MC":
             $brand = "Official Manchester City Football Club product";
             break;
-        
+
         case "FK":
             $brand = "Official Frida Kahlo product";
             break;
-        
+
         case "AS":
             $brand = "Official Anne Stokes product";
             break;
-        
+
         case "GB":
             $brand = "Official Team GB product";
             break;
-        
-        case "TWD":   
-            $brand = "Official AMC’s The Walking Dead product";      
+
+        case "TWD":
+            $brand = "Official AMC’s The Walking Dead product";
             break;
-        
+
         case "BVJB":
             $brand = "Official Justin Bieber product";
             break;
-        
-        case "BIOW":            
+
+        case "BIOW":
             $brand = "Official Bioworkz product";
             break;
-        
+
         case "WMIN":
             $brand = "Official City of Westminster product";
             break;
-        
+
         case "NUFC":
             $brand = "Official Newcastle United Football Club product";
             break;
-        
+
         case "TVB":
             $brand = "Official TVBOY product";
             break;
-        
+
         case "EMOJ":
             $brand = "Official Emoji product";
-            break; 
-        
+            break;
+
         case "GT":
             $brand = "Official HBO's Game of Thrones product";
-        
+            break;
+
+        case "OB":
+            $brand = "Official Orphan Black product";
+            break;
+
+        case "ACDC":
+            $brand = "Official AC/DC product";
+            break;
+
+        case "BVGUN":
+            $brand = "Official Guns N' Roses product";
+            break;
+
+        case "BVQUEE":
+            $brand = "Official Queen product";
+            break;
+
+        case "BVRS":
+            $brand = "Official The Rolling Stones product";
+            break;
+
+        case "BVRIT":
+            $brand = "Official Rita Ora product";
+            break;
+
         default:
             $brand = "Official Head Case Designs product";
     }
-    
+
     switch($ctype) {
         case "BC":
             $casetype = array_search($ctype,$casetypelist);
