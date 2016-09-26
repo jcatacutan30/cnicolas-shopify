@@ -22,7 +22,7 @@
 
     if(is_resource($file)) {
         while($row = fgetcsv($file)) {
-            if($row[0] == 'ID' && $row[1] == 'Title' && $row[2] == 'Handle'){
+            if($row[0] == 'ProductID' && $row[1] == 'Title' && $row[2] == 'Handle'){
                 continue;
             }
             insertToDB($row);
@@ -54,12 +54,11 @@
             $prep->bindParam(":title", $title, PDO::PARAM_INT);
 
             if($prep->execute()) {
-                echo "Item successfully inserted to DB!".PHP_EOL;
+                echo "Item successfully inserted to database!".PHP_EOL;
                 $prep->closeCursor();
             }
             else {
                 throw new Exception("Failed to insert {$handle} in the database!", $code, $previous);
             }
         }
-
     }

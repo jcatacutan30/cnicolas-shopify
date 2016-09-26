@@ -131,6 +131,134 @@ function set_brand_description($cl) {
             $brand = "Official Rita Ora product";
             break;
 
+        case "MSTR":
+            $brand = "Official Monika Strigel product";
+            break;
+
+        case "AMYS":
+            $brand = "Official Amy Sia product";
+            break;
+
+        case "ANGC":
+            $brand = "Official Angelo Cerantola product";
+            break;
+
+        case "ARTP":
+            $brand = "Official ArtPopTart product";
+            break;
+
+        case "CSCH":
+            $brand = "Official Carrie Schmitt product";
+            break;
+
+        case "DAWG":
+            $brand = "Official DawgArt product";
+            break;
+
+        case "DEAN":
+            $brand = "Official Dean Russo product";
+            break;
+
+        case "GRAH":
+            $brand = "Official Graham Bradshaw product";
+            break;
+
+        case "MARC":
+            $brand = "Official Marc Allante product";
+            break;
+
+        case "MASH":
+            $brand = "Official Mark Ashkenazi product";
+            break;
+
+        case "MFEU":
+            $brand = "Official Micklyn Le Feuvre product";
+            break;
+
+        case "NATW":
+            $brand = "Official Natasha Wescoat product";
+            break;
+
+        case "NTHO":
+            $brand = "Official Nene Thomas product";
+            break;
+
+        case "PFUE":
+            $brand = "Official Paul Fuentes product";
+            break;
+
+        case "SFEN":
+            $brand = "Official Selina Fenech product";
+            break;
+
+        case "SHANM":
+            $brand = "Official Shannon Maer product";
+            break;
+
+        case "SLAW":
+            $brand = "Official Stephanie Law product";
+            break;
+
+        case "THOB":
+            $brand = "Official Thomas Barbey product";
+            break;
+
+        case "TFON":
+            $brand = "Official Tobe Fonseca product";
+            break;
+
+        case "TRAC":
+            $brand = "Official Tracie Andrews product";
+            break;
+
+        case "BVMONP":
+            $brand = "Official Monty Python product";
+            break;
+
+        case "BVRAM":
+            $brand = "Official Ramones product";
+            break;
+
+        case "BVCBO":
+            $brand = "Official Catfish and the Bottlemen product";
+            break;
+
+        case "STREK":
+            $brand = "Official Star Trek product";
+            break;
+
+        case "BVRUN":
+            $brand = "Official Run-D.M.C. product";
+            break;
+
+        case "BVARI":
+            $brand = "Official Ariana Grande product";
+            break;
+
+        case "NFL":
+            $brand = "Official National Football League product";
+            break;
+
+        case "JLEN":
+            $brand = "Official John Lennon product";
+            break;
+
+        case "BVGD":
+            $brand = "Official Green Day product";
+            break;
+
+        case "BVSK":
+            $brand = "Official Slipknot product";
+            break;
+
+        case "BVTJ":
+            $brand = "Official The Jam product";
+            break;
+
+        case "BVBH":
+            $brand = "Official Bring Me the Horizon product";
+            break;
+
         default:
             $brand = "Official Head Case Designs product";
     }
@@ -230,7 +358,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "06": //Glitter
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -247,7 +375,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "08": //Leather Back
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -262,7 +390,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "34": //Watch Strap
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -275,7 +403,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "10": //Wood
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -290,7 +418,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "29": //Armband
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -305,7 +433,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "41": //Leather textured wallet
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -321,7 +449,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "42": //Premium Leather
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -336,7 +464,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "44": //Leather Pouch
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -352,7 +480,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
+
         case "45": //Leather Wallet Pouch
             $casetype = array_search($ctype,$casetypelist);
             $desc = "<div style='padding-left: 30px;'>"
@@ -368,11 +496,7 @@ function set_brand_description($cl) {
                     . "</div>"
                     . "<ul><ul></ul></ul>";
             break;
-        
-
     }
-    
-    
+
     return array($casetype,$desc);
-    
 }

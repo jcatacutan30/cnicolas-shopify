@@ -69,7 +69,7 @@
                     $obj->ImgURL = Pictures::GenerateATGImageURL($obj->SKU);
                     $obj->UnqID = $unit_id.$clinfo->getProductColorID().$d_id;
                     $obj->VarID = $unit_id.$d_id;
-                    
+
                     $skus[] = $obj->SKU;
                     $variations[$d_id]->Units[$unit_id] = $obj;
                 }
@@ -171,7 +171,7 @@
             if(empty($response)){
                 throw new Exception("Failed to get shopify response");
             }
-            $response = json_decode(file_get_contents($baseUrl.'products/count.json')); 
+            $response = json_decode(file_get_contents($baseUrl.'products/count.json'));
             $productCount = $response->count;
             $pages = ceil($productCount/250);
             fwrite($logger,$cl." API Limit: ".$apiLimit.", ProductCount: ".$productCount.", Page: ".$pages.PHP_EOL);
@@ -181,7 +181,7 @@
                 $data_string = json_encode(array('product'=>$products));
                 curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
                 curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); 
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                     'Content-Type: application/json',
                     'Content-Length: ' . strlen($data_string))
