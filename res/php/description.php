@@ -258,6 +258,10 @@ function set_brand_description($cl) {
         case "BVBH":
             $brand = "Official Bring Me the Horizon product";
             break;
+		
+		case "AMYS":
+            $brand = "Official Amy Sia product";
+            break;
 
         default:
             $brand = "Official Head Case Designs product";
