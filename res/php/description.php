@@ -262,6 +262,10 @@ function set_brand_description($cl) {
 		case "AMYS":
             $brand = "Official Amy Sia product";
             break;
+		
+		case "BVBB":
+            $brand = "Official The Beach Boys product";
+            break;		
 
         default:
             $brand = "Official Head Case Designs product";
