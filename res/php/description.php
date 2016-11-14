@@ -266,6 +266,10 @@ function set_brand_description($cl) {
 		case "BVBB":
             $brand = "Official The Beach Boys product";
             break;		
+			
+		case "MFEU":
+            $brand = "Official Micklyn Le Feuvre product";
+            break;		
 
         default:
             $brand = "Official Head Case Designs product";
