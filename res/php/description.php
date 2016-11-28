@@ -270,6 +270,14 @@ function set_brand_description($cl) {
 		case "MFEU":
             $brand = "Official Micklyn Le Feuvre product";
             break;		
+		
+		case "PFUE":
+            $brand = "Official Paul Fuentes product";
+            break;	
+
+		case "DDRE":
+            $brand = "Official Demian Dressler product";
+            break;				
 
         default:
             $brand = "Official Head Case Designs product";
