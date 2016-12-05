@@ -277,8 +277,28 @@ function set_brand_description($cl) {
 
 		case "DDRE":
             $brand = "Official Demian Dressler product";
-            break;				
-
+            break;	
+			
+		case "MHRI":
+            $brand = "Official Magdalena Hristova product";
+            break;			
+			
+		case "FBOD":
+            $brand = "Official Florent Bodart product";
+            break;	
+			
+		case "OJST":
+            $brand = "Official Olivia Joy St. Claire product";
+            break;	
+					
+		case "JMIS":
+            $brand = "Official Julien Missaire product";
+            break;						
+				
+		case "STWA":
+            $brand = "Official Steve Wade product";
+            break;	
+					
         default:
             $brand = "Official Head Case Designs product";
     }
